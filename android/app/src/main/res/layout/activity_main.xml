@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="주차 위치"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="차량 블루투스가 끊기면 주차 위치를 자동으로 저장해요."
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/lastSpotText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="#F4F6FB"
+            android:padding="14dp"
+            android:text="아직 저장된 주차 위치가 없어요"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/openMapButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="지도에서 보기" />
+
+        <Button
+            android:id="@+id/saveNowButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="지금 이곳에 주차 저장" />
+
+        <TextView
+            android:id="@+id/deviceText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="선택된 기기: 없음"
+            android:textSize="15sp" />
+
+        <Button
+            android:id="@+id/selectDeviceButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="차량 블루투스 선택" />
+
+        <Button
+            android:id="@+id/clearDeviceButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="기기 선택 해제" />
+
+        <Switch
+            android:id="@+id/autoSaveSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:checked="true"
+            android:text="블루투스 끊김 자동 저장" />
+
+        <Button
+            android:id="@+id/batteryButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="배터리 최적화 예외 설정" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="동작 방식: 평소에는 아무것도 실행되지 않아요. 선택한 차량 블루투스 연결이 끊길 때만 위치를 한 번 확인해 저장하고 바로 종료합니다. 휴대폰 전원이 완전히 꺼져 있으면 어떤 앱도 위치를 저장할 수 없어요."
+            android:textSize="13sp" />
+
+    </LinearLayout>
+</ScrollView>

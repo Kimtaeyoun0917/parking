@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b5fff">
+<meta name="description" content="차량 블루투스가 끊기면 주차 위치를 자동으로 저장하는 앱. 지도에서 위치와 좌표를 확인하세요.">
+<title>주차 위치</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="주차 위치">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="app">
+  <header class="header">
+    <div>
+      <h1>주차 위치</h1>
+      <p class="subtitle">블루투스가 끊기면 자동으로 저장돼요</p>
+    </div>
+    <button id="installBtn" class="install-btn" hidden>앱 설치</button>
+  </header>
+
+  <section class="map-section">
+    <div id="map"></div>
+    <button id="myLocationBtn" class="fab" title="내 현재 위치">◎</button>
+  </section>
+
+  <section class="card" id="spotCard">
+    <h2>마지막 주차 위치</h2>
+    <p id="spotEmpty" class="muted">아직 저장된 주차 위치가 없어요. 아래 버튼으로 저장해 보세요.</p>
+    <div id="spotDetail" hidden>
+      <p class="address" id="spotAddress"></p>
+      <dl class="coords">
+        <div><dt>위도</dt><dd id="spotLat"></dd></div>
+        <div><dt>경도</dt><dd id="spotLng"></dd></div>
+        <div><dt>저장 시간</dt><dd id="spotTime"></dd></div>
+        <div><dt>저장 방법</dt><dd id="spotSource"></dd></div>
+      </dl>
+      <div class="row">
+        <button id="copyCoordsBtn" class="secondary-btn">좌표 복사</button>
+        <button id="navigateBtn" class="secondary-btn">길찾기</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="actions">
+    <button id="saveNowBtn" class="primary-btn">지금 이곳에 주차 저장</button>
+  </div>
+
+  <section class="card">
+    <h2>수동 입력 (좌표 직접 저장)</h2>
+    <p class="muted">저장된 좌표를 보거나, 좌표를 직접 입력해 주차 위치를 바꿀 수 있어요.</p>
+    <form id="manualForm" class="manual-form">
+      <label>위도
+        <input id="manualLat" type="number" step="any" min="-90" max="90" placeholder="예: 36.3504" required>
+      </label>
+      <label>경도
+        <input id="manualLng" type="number" step="any" min="-180" max="180" placeholder="예: 127.3845" required>
+      </label>
+      <button type="submit" class="secondary-btn">이 좌표로 저장</button>
+    </form>
+    <p id="manualMsg" class="msg" role="status"></p>
+  </section>
+
+  <section class="card">
+    <h2>주차 기록</h2>
+    <ul id="historyList" class="history"></ul>
+    <p id="historyEmpty" class="muted">기록이 없어요.</p>
+  </section>
+
+  <section class="card">
+    <h2>차량 블루투스</h2>
+    <p class="muted">주차할 때 연결이 끊길 차량의 블루투스를 선택해 주세요. 안드로이드 앱이 이 기기의 연결 해제를 감지하면 위치를 자동 저장해요.</p>
+    <p class="device-line">선택된 기기: <strong id="btDeviceName">없음</strong></p>
+    <div class="row">
+      <button id="btPickBtn" class="secondary-btn">블루투스 기기 선택</button>
+      <button id="btClearBtn" class="secondary-btn">선택 해제</button>
+    </div>
+    <p id="btMsg" class="msg" role="status"></p>
+    <p class="note">웹앱에서는 페이지를 열어둔 동안만 블루투스를 확인할 수 있어요. 앱을 닫은 뒤에도 자동으로 저장되려면 함께 제공되는 안드로이드 앱이 필요해요.</p>
+  </section>
+
+  <section class="card">
+    <h2>배터리 최적화 예외</h2>
+    <p class="muted">백그라운드에서 위치를 저장하려면 안드로이드가 앱을 종료하지 않도록 예외 설정이 필요해요.</p>
+    <ol class="steps">
+      <li>안드로이드 <strong>설정</strong>을 엽니다.</li>
+      <li><strong>앱 → 주차 위치</strong>로 들어갑니다.</li>
+      <li><strong>배터리 → 제한 없음</strong>을 선택합니다.</li>
+    </ol>
+    <p class="note">안드로이드 앱에서는 아래 버튼이 배터리 최적화 예외 설정 화면을 바로 열어줘요. 웹앱에서는 시스템 설정으로 직접 이동할 수 없어 안내만 보여줘요.</p>
+    <button id="batteryGuideBtn" class="secondary-btn">안내 다시 보기</button>
+  </section>
+
+  <section class="card about">
+    <h2>어떻게 동작하나요?</h2>
+    <ul class="about-list">
+      <li>차량 블루투스가 끊기면 안드로이드 앱이 백그라운드에서 위치를 저장해요. 화면이 꺼져 있거나 앱이 닫혀 있어도 돼요.</li>
+      <li>위치 요청은 연결이 끊길 때 한 번만 일어나서 배터리를 거의 쓰지 않아요.</li>
+      <li>휴대폰 전원이 완전히 꺼져 있으면 어떤 앱도 위치를 저장할 수 없어요.</li>
+      <li>이 웹앱은 지도 보기, 수동 저장, 기록 확인용이에요.</li>
+    </ul>
+  </section>
+
+  <p class="footer-note">지도 데이터 © OpenStreetMap contributors</p>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
